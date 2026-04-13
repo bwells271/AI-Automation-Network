@@ -1,0 +1,14 @@
+# Scratch space and generated outputs
+.tmp/
+reports/
+
+# Credentials
+.env
+
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
