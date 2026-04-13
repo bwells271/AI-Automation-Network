@@ -1,0 +1,28 @@
+# Credentials — never commit these
+.env
+
+# Generated output (lands in user's cwd, but ignore here too in case invoked from skill dir)
+workspace/
+
+# User's personal headshots and assets — only the README.md placeholders are committed
+headshots/*
+!headshots/README.md
+assets/*
+!assets/README.md
+
+# Auto-generated reference sheets (regenerable)
+*_character_sheet.png
+*_sheet.png
+
+# Temp files
+.tmp/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# macOS
+.DS_Store
