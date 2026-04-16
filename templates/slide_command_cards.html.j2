@@ -1,0 +1,172 @@
+{% extends "_base.html.j2" %}
+{#
+  slide_command_cards — Command pill badge + two-line headline + 3-card body
+  Directly modeled on @liambuilds.ai's Claude Code commands carousel style.
+
+  Required:
+    command         — slash command or symbol, e.g. "/compact" or "#"
+    headline        — first line of headline (ALL CAPS, short — ≤5 words)
+
+  Optional:
+    headline_accent — second line rendered in accent color (ALL CAPS) — the
+                      "MID-BUILD" in "STOP LOSING CONTEXT / MID-BUILD"
+    bullets         — list of {title, body} dicts (2–4 items, renders as stacked cards)
+    tags            — list of short uppercase strings for tag pills at bottom
+    swipe_cue, total_slides, slide_num
+#}
+{% block slide_class %}cmd-cards-slide{% endblock %}
+
+{% block extra_css %}
+.cmd-cards-slide {
+  background: var(--c-bg);
+  padding: 60px 72px 112px;
+  gap: 0;
+}
+
+/* Command pill — larger, bolder, more presence */
+.cmd-pill {
+  display: inline-flex;
+  align-items: center;
+  background: var(--slide-accent);
+  color: var(--c-bg);
+  font-family: var(--font-mono);
+  font-size: 48px;
+  font-weight: 700;
+  padding: 14px 32px;
+  border-radius: 16px;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  margin-bottom: 28px;
+  flex-shrink: 0;
+}
+
+/* Two-part headline block */
+.cmd-headline-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-bottom: 32px;
+  flex-shrink: 0;
+}
+.cmd-headline-main {
+  font-family: var(--font-display);
+  font-size: 80px;
+  font-weight: 900;
+  color: var(--c-text);
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
+  line-height: 1.0;
+}
+.cmd-headline-accent {
+  font-family: var(--font-display);
+  font-size: 80px;
+  font-weight: 900;
+  color: var(--slide-accent);
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
+  line-height: 1.0;
+}
+
+/* Card stack — fill remaining vertical space */
+.cmd-card-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.cmd-card {
+  flex: 1;
+  background: color-mix(in srgb, var(--c-text) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c-text) 12%, transparent);
+  border-radius: 16px;
+  padding: 20px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-height: 0;
+  overflow: hidden;
+}
+.cmd-card-title {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--c-text);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+.cmd-card-body {
+  font-family: var(--font-body);
+  font-size: 22px;
+  font-weight: 400;
+  color: color-mix(in srgb, var(--c-text) 60%, transparent);
+  line-height: 1.35;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* Tag pills — pinned just above footer */
+.cmd-tags {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.cmd-tag {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--c-text) 55%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--c-text) 28%, transparent);
+  border-radius: 999px;
+  padding: 5px 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; z-index: 1; margin-top: 8px;">
+
+  {# Command pill badge #}
+  {% if data.command %}
+  <span class="cmd-pill">{{ data.command }}</span>
+  {% endif %}
+
+  {# Two-line headline — main in text color, accent in slide accent color #}
+  <div class="cmd-headline-block">
+    <span class="cmd-headline-main">{{ data.headline }}</span>
+    {% if data.headline_accent %}
+    <span class="cmd-headline-accent">{{ data.headline_accent }}</span>
+    {% endif %}
+  </div>
+
+  {# 3-card stack — fills remaining height #}
+  {% if data.bullets %}
+  <div class="cmd-card-stack">
+    {% for bullet in data.bullets %}
+    <div class="cmd-card">
+      <div class="cmd-card-title">{{ bullet.title }}</div>
+      {% if bullet.body %}<div class="cmd-card-body">{{ bullet.body }}</div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {# Tag pills — above footer #}
+  {% if data.tags %}
+  <div class="cmd-tags">
+    {% for tag in data.tags %}
+    <span class="cmd-tag">{{ tag }}</span>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

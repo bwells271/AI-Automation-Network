@@ -1,0 +1,185 @@
+{% extends "_base.html.j2" %}
+{#
+  slide_two_column — Two-column comparison / pros-cons / before-after layout.
+  Modeled on @aifolks.org's "Pros / Cons" slide (Tech Ex 3 slide 6) and
+  @roman.knox's split callout slides.
+
+  Great for: Pros vs Cons, Before vs After, Option A vs Option B,
+  With X vs Without X, Old Way vs New Way, Problem vs Solution.
+
+  Required:
+    headline      — slide headline (e.g. "Pros & Cons of Simple RAG")
+    col_a         — {title, items: [str]} — left column
+    col_b         — {title, items: [str]} — right column
+
+  Optional:
+    col_a_accent  — true to render col_a title in accent color
+    col_b_accent  — true to render col_b title in accent color
+    icon_fa       — slide-level icon above headline
+    kicker        — eyebrow label
+    tags, swipe_cue, total_slides, slide_num
+#}
+{% block slide_class %}two-col-slide{% endblock %}
+
+{% block extra_css %}
+.two-col-slide {
+  padding: 56px 64px 112px;
+  gap: 0;
+}
+
+.tc-icon {
+  font-size: 64px;
+  color: var(--slide-accent);
+  margin-bottom: 12px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+.tc-kicker { margin-bottom: 12px; flex-shrink: 0; }
+
+.tc-headline {
+  font-family: var(--font-display);
+  font-size: 68px;
+  font-weight: 900;
+  color: var(--c-text);
+  letter-spacing: -0.025em;
+  line-height: 1.0;
+  margin-bottom: 28px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+/* Two-column grid */
+.tc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  z-index: 1;
+}
+
+/* Column card */
+.tc-col {
+  background: color-mix(in srgb, var(--c-text) 6%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--c-text) 12%, transparent);
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+/* Column header bar */
+.tc-col-header {
+  padding: 18px 20px 14px;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--c-text) 10%, transparent);
+  flex-shrink: 0;
+}
+.tc-col-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--c-text);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.tc-col-title.accent { color: var(--slide-accent); }
+
+/* Column items */
+.tc-col-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 8px 0;
+}
+.tc-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 18px;
+  border-bottom: 1px solid color-mix(in srgb, var(--c-text) 6%, transparent);
+  flex: 1;
+  min-height: 0;
+}
+.tc-item:last-child { border-bottom: none; }
+.tc-item-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--slide-accent);
+  flex-shrink: 0;
+  margin-top: 8px;
+}
+.tc-item-text {
+  font-family: var(--font-body);
+  font-size: 20px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--c-text) 80%, transparent);
+  line-height: 1.4;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; flex-direction: column; flex: 1; min-height: 0; margin-top: 4px;">
+
+  {% if data.icon_fa %}
+  <i class="{{ data.icon_fa }} tc-icon"></i>
+  {% endif %}
+
+  {% if data.kicker %}
+  <span class="kicker tc-kicker">{{ data.kicker }}</span>
+  {% endif %}
+
+  <h2 class="tc-headline">{{ data.headline }}</h2>
+
+  {% set col_a = data.col_a or {} %}
+  {% set col_b = data.col_b or {} %}
+  <div class="tc-grid">
+
+    {# Left column #}
+    <div class="tc-col">
+      <div class="tc-col-header">
+        <span class="tc-col-title {% if data.col_a_accent %}accent{% endif %}">
+          {{ col_a.title or "Pros" }}
+        </span>
+      </div>
+      <div class="tc-col-body">
+        {% for item in (col_a.items or []) %}
+        <div class="tc-item">
+          <div class="tc-item-dot"></div>
+          <span class="tc-item-text">{{ item }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {# Right column #}
+    <div class="tc-col">
+      <div class="tc-col-header">
+        <span class="tc-col-title {% if data.col_b_accent %}accent{% endif %}">
+          {{ col_b.title or "Cons" }}
+        </span>
+      </div>
+      <div class="tc-col-body">
+        {% for item in (col_b.items or []) %}
+        <div class="tc-item">
+          <div class="tc-item-dot"></div>
+          <span class="tc-item-text">{{ item }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

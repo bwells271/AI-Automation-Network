@@ -1,0 +1,11 @@
+{% extends "_base.html.j2" %}
+{% block slide_class %}center{% endblock %}
+{% block content %}
+<div style="display: flex; flex-direction: column; gap: 8px;">
+  <div class="quote-mark">"</div>
+  <h2 class="headline md" style="margin-top: -40px;">{{ data.headline }}</h2>
+  {% if data.body %}
+    <p class="subhead" style="margin-top: 24px;">— {{ data.body }}</p>
+  {% endif %}
+</div>
+{% endblock %}

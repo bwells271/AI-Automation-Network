@@ -1,0 +1,53 @@
+{% extends "_base.html.j2" %}
+{% block slide_class %}{% endblock %}
+{% block extra_css %}
+.solve-wrap {
+  margin-top: -16px; /* offset .slide gap: 32px */
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+}
+.solve-card {
+  padding: 20px 36px;
+  background: color-mix(in srgb, var(--slide-accent) 12%, transparent);
+  border: 2px solid color-mix(in srgb, var(--slide-accent) 30%, transparent);
+  border-radius: 20px;
+  display: flex; flex-direction: column; gap: 14px;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+{% endblock %}
+{% block content %}
+<div class="solve-wrap">
+  {% if data.icon_fa %}<i class="{{ data.icon_fa }} slide-icon-fa"></i>{% elif data.icon %}<span class="slide-icon">{{ data.icon }}</span>{% endif %}
+  <span class="kicker pill">{{ data.kicker or "The Fix" }}</span>
+  <div class="solve-card">
+    <h2 class="headline md">{{ data.headline }}</h2>
+    {% if data.body %}<p class="body" style="flex:0 0 auto;">{{ data.body }}</p>{% endif %}
+    {% if data.content_image %}
+      <div class="slide-content-image">
+        <img src="{{ data.content_image }}" alt="{{ data.headline }}" />
+      </div>
+    {% elif data.graphic_image %}
+    <div class="slide-graphic-image">
+      <img src="{{ data.graphic_image }}" alt="{{ data.headline }}" />
+    </div>
+  {% elif data.bullets %}
+      <div class="card-stack">
+        {% for bullet in data.bullets %}
+        <div class="card-item">
+          <div class="card-item-title">{{ bullet.title }}</div>
+          {% if bullet.body %}<div class="card-item-body">{{ bullet.body }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

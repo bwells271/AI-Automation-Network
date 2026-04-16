@@ -1,0 +1,6 @@
+google-genai
+pillow
+requests
+python-dotenv
+jinja2
+playwright

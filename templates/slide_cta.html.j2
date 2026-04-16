@@ -1,0 +1,183 @@
+{% extends "_base.html.j2" %}
+{#
+  slide_cta — Final call-to-action slide.
+
+  Layout (top → bottom):
+    1. Spacer          — pushes content down to vertical center
+    2. Value line      — large serif, centered
+    3. Accent rule     — thin bar
+    4. Arrow           — clean downward arrow
+    5. CTA sentence    — big, centered, giant_word highlighted
+    6. Assets zone     — brand_logo, graphic_image, illustration_image (centered)
+
+  Required:
+    headline      — value statement (e.g. "Start Building with Claude Code")
+    body          — full CTA sentence containing the keyword
+    giant_word    — word inside body to highlight in accent color
+
+  Optional:
+    brand_logo         — absolute path to logo (shown below CTA)
+    graphic_image      — diagram/chart PNG (shown below CTA)
+    illustration_image — illustration PNG (shown below CTA)
+    kicker             — small eyebrow label above headline
+#}
+{% block slide_class %}cta-v2-slide{% endblock %}
+
+{% block extra_css %}
+.cta-v2-slide {
+  justify-content: flex-start;
+  padding: 72px 80px 140px;
+  gap: 0;
+}
+
+/* Kicker */
+.cta-kicker {
+  margin-bottom: 16px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  width: 100%;
+}
+
+/* Value line */
+.cta-value {
+  font-family: var(--font-serif);
+  font-size: 86px;
+  font-weight: 900;
+  line-height: 1.05;
+  color: var(--c-text);
+  letter-spacing: -0.025em;
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  text-align: center;
+  width: 100%;
+}
+
+/* Arrow container — centered */
+.cta-arrow-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  margin-top: 40px;
+  margin-bottom: 40px;
+}
+
+/* CTA sentence — centered, big */
+.cta-sentence {
+  font-family: var(--font-display);
+  font-size: 64px;
+  font-weight: 700;
+  color: var(--c-text);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  text-align: center;
+  width: 100%;
+}
+.cta-sentence .cta-keyword {
+  color: var(--slide-accent);
+  font-weight: 900;
+}
+
+/* Assets zone — below CTA, centered, fills remaining space */
+.cta-assets {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 56px;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+.cta-asset-logo {
+  height: 200px;
+  width: auto;
+  object-fit: contain;
+}
+.cta-asset-graphic {
+  max-width: 100%;
+  max-height: 260px;
+  object-fit: contain;
+  border-radius: 16px;
+}
+.cta-asset-illustration {
+  max-width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+}
+{% endblock %}
+
+{% block content %}
+{# Top spacer — positions content in upper-middle of slide #}
+<div style="flex: 1; min-height: 40px; max-height: 160px;"></div>
+
+<div style="position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; width: 100%;">
+
+  {% if data.kicker %}
+  <span class="kicker cta-kicker">{{ data.kicker }}</span>
+  {% endif %}
+
+  {# Value line #}
+  <div class="cta-value">{{ data.headline }}</div>
+
+  {# Reverse-S arrow — flows left then swings back right, tip pointing down #}
+  <div class="cta-arrow-wrap">
+    <svg width="90" height="160" viewBox="0 0 90 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+      {#
+        Reverse S: starts upper-right, bows left in the first half,
+        then swings back right in the second half, ending center-bottom.
+        Classic editorial arrow shape.
+      #}
+      <path d="M 65 6 C 75 30, 15 50, 20 85 C 25 118, 55 130, 45 152"
+            stroke="{{ data.accent or '#D97706' }}"
+            stroke-width="5.5"
+            stroke-linecap="round"
+            fill="none"/>
+      {# Arrowhead at tip — pointing straight down #}
+      <path d="M 29 138 L 45 154 L 61 138"
+            stroke="{{ data.accent or '#D97706' }}"
+            stroke-width="5.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            fill="none"/>
+    </svg>
+  </div>
+
+  {# CTA sentence — centered, keyword highlighted #}
+  {% if data.body and data.giant_word and data.giant_word in data.body %}
+    {% set parts = data.body.split(data.giant_word) %}
+    <div class="cta-sentence">
+      {{ parts[0] }}<span class="cta-keyword">{{ data.giant_word }}</span>{{ parts[1] if parts|length > 1 else '' }}
+    </div>
+  {% elif data.body %}
+    <div class="cta-sentence">{{ data.body }}</div>
+  {% endif %}
+
+  {# Assets zone — below CTA #}
+  {% if data.brand_logo or data.graphic_image or data.illustration_image %}
+  <div class="cta-assets">
+    {% if data.brand_logo %}
+      <img class="cta-asset-logo" src="{{ data.brand_logo }}" alt="logo" />
+    {% endif %}
+    {% if data.graphic_image %}
+      <img class="cta-asset-graphic" src="{{ data.graphic_image }}" alt="graphic" />
+    {% endif %}
+    {% if data.illustration_image %}
+      <img class="cta-asset-illustration" src="{{ data.illustration_image }}" alt="illustration" />
+    {% endif %}
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

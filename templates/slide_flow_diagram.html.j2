@@ -1,0 +1,157 @@
+{% extends "_base.html.j2" %}
+{#
+  slide_flow_diagram — Architecture / process flow diagram
+  Inspired by @aifolks.org's RAG pipeline diagram slides.
+
+  Required data fields:
+    headline    — slide headline (e.g. "How Claude Code Works")
+    steps       — list of {label, title, highlighted} dicts
+                    label: small label above title (e.g. "INPUT", "PROCESS")
+                    title: main box text (e.g. "Your Prompt")
+                    highlighted: bool — accent border + bg on this box
+
+  Optional:
+    body        — explanatory sentence below the diagram
+    direction   — "horizontal" (default) or "vertical"
+    tags, swipe_cue, total_slides, slide_num
+#}
+{% block slide_class %}{% endblock %}
+{% block extra_css %}
+.diagram-wrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  flex: 1;
+  margin-top: 16px;
+  justify-content: flex-start;
+}
+.diagram-headline {
+  font-family: var(--font-display);
+  font-size: 72px;
+  font-weight: 900;
+  line-height: 1.05;
+  color: var(--c-text);
+  letter-spacing: -0.025em;
+  max-width: 900px;
+}
+.diagram-headline em {
+  font-style: normal;
+  color: var(--slide-accent);
+}
+/* Compact flow row — doesn't fill the whole slide */
+.flow-container {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex: 0 0 auto; /* shrink-wraps, never expands to fill */
+}
+.flow-container.vertical {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+.flow-container.vertical .flow-arrow {
+  width: auto;
+  height: 36px;
+  font-size: 28px;
+}
+/* Compact box sizes */
+.flow-box {
+  flex: 1;
+  background: color-mix(in srgb, var(--c-text) 6%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--c-text) 14%, transparent);
+  border-radius: 14px;
+  padding: 22px 18px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.flow-box.highlighted {
+  background: color-mix(in srgb, var(--slide-accent) 18%, transparent);
+  border-color: var(--slide-accent);
+}
+.flow-box-label {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--c-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.flow-box-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--c-text);
+  line-height: 1.1;
+}
+.diagram-body {
+  font-family: var(--font-body);
+  font-size: 34px;
+  line-height: 1.45;
+  color: var(--c-muted);
+  font-weight: 500;
+  max-width: 880px;
+}
+.diagram-bullets {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.diagram-bullet {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  font-family: var(--font-body);
+  font-size: 32px;
+  font-weight: 500;
+  color: var(--c-text);
+  line-height: 1.35;
+}
+.diagram-bullet-dot {
+  flex: 0 0 12px;
+  height: 12px;
+  width: 12px;
+  margin-top: 12px;
+  border-radius: 50%;
+  background: var(--slide-accent);
+}
+{% endblock %}
+{% block content %}
+<div class="diagram-wrap">
+
+  {% if data.icon_fa %}<i class="{{ data.icon_fa }} slide-icon-fa"></i>{% endif %}
+  {% if data.kicker %}<span class="kicker">{{ data.kicker }}</span>{% endif %}
+  <h2 class="diagram-headline">{{ data.headline | safe }}</h2>
+
+  {% set direction = data.direction or "horizontal" %}
+  <div class="flow-container {{ direction }}">
+    {% for step in data.steps %}
+      <div class="flow-box {% if step.highlighted %}highlighted{% endif %}">
+        {% if step.label %}<div class="flow-box-label">{{ step.label }}</div>{% endif %}
+        <div class="flow-box-title">{{ step.title }}</div>
+      </div>
+      {% if not loop.last %}
+      <div class="flow-arrow">→</div>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  {% if data.body %}
+  <p class="diagram-body" {% if data.body_color %}style="color:{{ data.body_color }};"{% endif %}>{{ data.body }}</p>
+  {% elif data.bullets %}
+  <div class="diagram-bullets">
+    {% for b in data.bullets %}
+    <div class="diagram-bullet">
+      <div class="diagram-bullet-dot"></div>
+      <div><strong style="color:var(--c-text);">{{ b.title }}</strong>{% if b.body %} — {{ b.body }}{% endif %}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,196 @@
+{% extends "_base.html.j2" %}
+{#
+  slide_hub_spoke — Full-slide radial hub-spoke diagram.
+  Modeled on @aifolks.org's "Types of RAG" and "Use Cases" slides (Tech Ex 3).
+
+  The most visually striking pure-CSS template in the system. A glowing center
+  circle surrounded by satellite nodes connected by lines — perfect for:
+    - "Types of X" (taxonomy, classification)
+    - "Use Cases of X" (applications)
+    - "Everything that connects to X" (ecosystem maps)
+    - "N ways to Y" (enumeration with central concept)
+
+  Required:
+    headline    — slide headline (e.g. "Types of RAG")
+    center      — label for the center node (e.g. "Simple RAG")
+    nodes       — list of {label, icon_fa (optional)} — 4 to 8 items
+
+  Optional:
+    center_sub  — small subtitle inside center circle
+    kicker      — eyebrow label above headline
+    total_slides, slide_num
+#}
+{% block slide_class %}hub-spoke-slide{% endblock %}
+
+{% block extra_css %}
+.hub-spoke-slide {
+  padding: 52px 60px 100px;
+  gap: 0;
+}
+
+.hs-headline {
+  font-family: var(--font-display);
+  font-size: 68px;
+  font-weight: 900;
+  color: var(--c-text);
+  letter-spacing: -0.025em;
+  line-height: 1.0;
+  position: relative;
+  z-index: 1;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+.hs-kicker {
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+
+/* ── Diagram container — SVG + positioned labels ── */
+.hs-diagram {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  z-index: 1;
+}
+.hs-diagram svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Center node */
+.hs-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 172px;
+  height: 172px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%,
+    color-mix(in srgb, var(--slide-accent) 55%, #ffffff 45%) 0%,
+    color-mix(in srgb, var(--slide-accent) 85%, transparent) 55%,
+    color-mix(in srgb, var(--slide-accent) 40%, transparent) 100%
+  );
+  box-shadow:
+    0 0 40px color-mix(in srgb, var(--slide-accent) 60%, transparent),
+    0 0 80px color-mix(in srgb, var(--slide-accent) 30%, transparent),
+    0 0 4px color-mix(in srgb, var(--slide-accent) 90%, transparent) inset;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 16px;
+  z-index: 3;
+}
+.hs-center-label {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--c-bg);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.hs-center-sub {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--c-bg) 70%, transparent);
+  margin-top: 3px;
+}
+
+/* Satellite nodes */
+.hs-node {
+  position: absolute;
+  width: 116px;
+  height: 116px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c-text) 9%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--c-text) 18%, transparent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 10px;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+}
+.hs-node-icon {
+  font-size: 22px;
+  color: var(--slide-accent);
+  margin-bottom: 5px;
+  line-height: 1;
+}
+.hs-node-label {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--c-text);
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+}
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; flex-direction: column; flex: 1; min-height: 0; margin-top: 4px;">
+
+  {% if data.kicker %}
+  <span class="kicker hs-kicker">{{ data.kicker }}</span>
+  {% endif %}
+
+  <h2 class="hs-headline">{{ data.headline }}</h2>
+
+  {% set nodes = data.nodes or [] %}
+  {% set n = nodes | length %}
+  {# Centre of diagram as % of the diagram container #}
+  {% set cx = 50 %}
+  {% set cy = 50 %}
+  {# Radius from centre to satellite centres as % #}
+  {% set r = 36 %}
+
+  <div class="hs-diagram" id="hs-diagram">
+
+    {# SVG connector lines — drawn behind nodes #}
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      {% for i in range(n) %}
+        {% set angle = (360 / n * i - 90) | float %}
+        {% set rad = angle * 3.14159265 / 180 %}
+        {% set sx = cx + r * (rad | cos) %}
+        {% set sy = cy + r * (rad | sin) %}
+        <line
+          x1="{{ cx }}" y1="{{ cy }}"
+          x2="{{ sx }}" y2="{{ sy }}"
+          stroke="rgba(255,255,255,0.12)"
+          stroke-width="0.6"
+          stroke-dasharray="1.5 1"
+        />
+      {% endfor %}
+    </svg>
+
+    {# Center node #}
+    <div class="hs-center">
+      <span class="hs-center-label">{{ data.center }}</span>
+      {% if data.center_sub %}<span class="hs-center-sub">{{ data.center_sub }}</span>{% endif %}
+    </div>
+
+    {# Satellite nodes — positioned via inline style calculated in Jinja #}
+    {% for node in nodes %}
+      {% set angle = (360 / n * loop.index0 - 90) | float %}
+      {% set rad = angle * 3.14159265 / 180 %}
+      {% set px = cx + r * (rad | cos) %}
+      {% set py = cy + r * (rad | sin) %}
+      <div class="hs-node" style="left: {{ px }}%; top: {{ py }}%;">
+        {% if node.icon_fa %}
+        <i class="{{ node.icon_fa }} hs-node-icon"></i>
+        {% endif %}
+        <span class="hs-node-label">{{ node.label }}</span>
+      </div>
+    {% endfor %}
+
+  </div>
+
+</div>
+{% endblock %}

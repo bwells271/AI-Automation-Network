@@ -1,0 +1,47 @@
+{% extends "_base.html.j2" %}
+{% block slide_class %}{% endblock %}
+{% block extra_css %}
+.problem-wrap {
+  margin-top: -16px; /* offset .slide gap: 32px to land at ~16px total */
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+.problem-accent-bar {
+  width: 80px;
+  height: 8px;
+  background: var(--slide-accent);
+  border-radius: 4px;
+}
+{% endblock %}
+{% block content %}
+<div class="problem-wrap">
+  {% if data.icon_fa %}<i class="{{ data.icon_fa }} slide-icon-fa"></i>{% elif data.icon %}<span class="slide-icon">{{ data.icon }}</span>{% endif %}
+  <span class="kicker pill">{{ data.kicker or "The Problem" }}</span>
+  <h2 class="headline md">{{ data.headline }}</h2>
+  {% if data.body %}<p class="body muted" style="flex:0 0 auto;">{{ data.body }}</p>{% endif %}
+  {% if data.content_image %}
+    <div class="slide-content-image">
+      <img src="{{ data.content_image }}" alt="{{ data.headline }}" />
+    </div>
+  {% elif data.graphic_image %}
+    <div class="slide-graphic-image">
+      <img src="{{ data.graphic_image }}" alt="{{ data.headline }}" />
+    </div>
+  {% elif data.bullets %}
+    <div class="card-stack">
+      {% for bullet in data.bullets %}
+      <div class="card-item">
+        <div class="card-item-title">{{ bullet.title }}</div>
+        {% if bullet.body %}<div class="card-item-body">{{ bullet.body }}</div>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

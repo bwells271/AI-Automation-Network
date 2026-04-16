@@ -1,0 +1,114 @@
+{% extends "_base.html.j2" %}
+{#
+  slide_hook — Slide 1 scroll-stopper.
+
+  Works on both dark (default) and light/cream backgrounds.
+  On dark: cinematic photo background + white headline with accent underline.
+  On light: clean cream bg, gradient text headline (accent → dark), optional ornament.
+
+  Required:
+    headline      — main hook text (≤8 words)
+
+  Optional:
+    command         — slash command pill above headline (dev/tech niches)
+    kicker          — short eyebrow label (used when no command)
+    headline_highlight  — substring of headline to render with wavy accent underline
+    gradient_headline   — set true to use gradient text (auto-applied on light backgrounds
+                          when no background_image is present)
+    subhead / body  — supporting line below headline
+    swipe_hint      — teaser beneath headline: renders as "Swipe → [hint]". Keep ≤7 words,
+                      specific payoff — NOT "see more" or "learn how".
+    ornament        — show decorative asterisk ornaments in corners (light bg style)
+    total_slides, slide_num
+#}
+{% block slide_class %}center{% endblock %}
+
+{% block extra_css %}
+.hook-swipe-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  position: relative;
+  z-index: 1;
+  margin-top: -8px;
+}
+.hook-swipe-hint .swipe-label {
+  font-family: var(--font-script);
+  font-size: 42px;
+  font-weight: 600;
+  color: var(--c-text);
+  opacity: 0.55;
+  line-height: 1;
+}
+.hook-swipe-hint .swipe-text {
+  font-family: var(--font-script);
+  font-size: 42px;
+  font-weight: 600;
+  color: var(--slide-accent);
+  line-height: 1;
+}
+
+/* Decorative asterisk ornaments for cream/lifestyle style */
+.ornament {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+  color: var(--slide-accent);
+  opacity: 0.55;
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: 1;
+  user-select: none;
+}
+.ornament-tl { top: 56px; left: 48px; font-size: 92px; }
+.ornament-tr { top: 40px; right: 28px; font-size: 130px; opacity: 0.28; }
+
+/* Gradient headline — accent at top fades to near-black at bottom */
+.headline-gradient {
+  background: linear-gradient(175deg, var(--slide-accent) 0%, var(--c-text) 65%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  display: block;
+}
+{% endblock %}
+
+{% block content %}
+
+{# Decorative ornaments (cream / lifestyle palette only) #}
+{% if data.ornament %}
+<span class="ornament ornament-tl">✳</span>
+<span class="ornament ornament-tr">✳</span>
+{% endif %}
+
+<div style="display: flex; flex-direction: column; gap: 32px; position: relative; z-index: 1; width: 100%;">
+
+  {# Command pill takes priority over kicker #}
+  {% if data.command %}
+    <span class="command-pill" style="align-self: flex-start;">{{ data.command }}</span>
+  {% elif data.kicker %}
+    <span class="kicker" style="align-self: flex-start;">{{ data.kicker }}</span>
+  {% endif %}
+
+  {# Headline — gradient on light bg (no photo), accent underline otherwise #}
+  {% set use_gradient = data.gradient_headline or (data._light_bg and not data.background_image) %}
+  <h1 class="headline xl">
+    {% if use_gradient %}
+      <span class="headline-gradient">{{ data.headline }}</span>
+    {% else %}
+      {{ data.headline }}
+    {% endif %}
+  </h1>
+
+  {% if data.subhead or data.body %}
+    <p style="font-family: var(--font-body); font-size: 36px; font-weight: 500; color: var(--c-muted); line-height: 1.35; max-width: 780px; position: relative; z-index: 1;">{{ data.subhead or data.body }}</p>
+  {% endif %}
+
+  {# Swipe hint — always rendered with specific teaser text #}
+  <div class="hook-swipe-hint">
+    <span class="swipe-label">Swipe →</span>
+    <span class="swipe-text">{% if data.swipe_hint %}{{ data.swipe_hint }}{% else %}see how inside{% endif %}</span>
+  </div>
+
+</div>
+{% endblock %}

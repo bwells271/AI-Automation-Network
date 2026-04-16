@@ -1,0 +1,13 @@
+{% extends "_base.html.j2" %}
+{% block slide_class %}center{% endblock %}
+{% block content %}
+<div style="display: flex; flex-direction: column; gap: 28px; align-items: flex-start; position: relative; z-index: 1;">
+  {% if data.icon_fa %}<i class="{{ data.icon_fa }} slide-icon-fa"></i>{% elif data.icon %}<span class="slide-icon">{{ data.icon }}</span>{% endif %}
+  {% if data.kicker %}<span class="kicker">{{ data.kicker }}</span>{% endif %}
+  {% if data.stat_value %}<div class="stat-number">{{ data.stat_value }}</div>{% endif %}
+  <h2 class="headline sm" style="max-width: 920px;">{{ data.headline }}</h2>
+  {% if data.stat_context or data.body %}
+    <p class="subhead">{{ data.stat_context or data.body }}</p>
+  {% endif %}
+</div>
+{% endblock %}

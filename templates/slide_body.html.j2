@@ -1,0 +1,51 @@
+{% extends "_base.html.j2" %}
+{#
+  slide_body — Generic body slide.
+
+  4-compartment layout (top to bottom):
+    1. Icon (icon_fa) + Headline  — title zone
+    2. Body statement             — supporting sentence
+    3. Bullets (3-card stack) OR content_image — visual/graphic zone
+
+  Required: headline
+  Recommended: icon_fa, body, bullets (3 items), OR content_image
+  Optional: kicker, tags, swipe_cue, total_slides, slide_num
+#}
+{% block slide_class %}{% endblock %}
+{% block content %}
+<div style="margin-top: 16px; display: flex; flex-direction: column; gap: 18px; flex: 1; position: relative; z-index: 1; min-height: 0; overflow: hidden;">
+
+  {% if data.icon_fa %}<i class="{{ data.icon_fa }} slide-icon-fa"></i>{% elif data.icon %}<span class="slide-icon">{{ data.icon }}</span>{% endif %}
+  {% if data.kicker %}<span class="kicker">{{ data.kicker }}</span>{% endif %}
+
+  <h2 class="headline md">{{ data.headline }}</h2>
+
+  {% if data.body %}
+    <p class="body" style="flex: 0 0 auto;">{{ data.body }}</p>
+  {% endif %}
+
+  {% if data.content_image %}
+    <div class="slide-content-image">
+      <img src="{{ data.content_image }}" alt="{{ data.headline }}" />
+    </div>
+  {% elif data.graphic_image %}
+    <div class="slide-graphic-image">
+      <img src="{{ data.graphic_image }}" alt="{{ data.headline }}" />
+    </div>
+  {% elif data.illustration_image %}
+    <div class="slide-illustration">
+      <img src="{{ data.illustration_image }}" alt="{{ data.headline }}" />
+    </div>
+  {% elif data.bullets %}
+    <div class="card-stack">
+      {% for bullet in data.bullets %}
+      <div class="card-item">
+        <div class="card-item-title">{{ bullet.title }}</div>
+        {% if bullet.body %}<div class="card-item-body">{{ bullet.body }}</div>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

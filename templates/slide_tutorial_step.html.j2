@@ -1,0 +1,141 @@
+{% extends "_base.html.j2" %}
+{#
+  slide_tutorial_step — Numbered step. The step badge IS the visual anchor.
+  No icon above the badge — keeps the top of every step slide clean and consistent.
+
+  Required:
+    headline    — slide headline
+    step_number — integer step number
+
+  Optional:
+    body             — prose text beneath headline
+    bullets          — list of {title, body} card layout
+    prompt_lines     — list of strings rendered as a terminal code block
+                       (use <mark> for accent highlight, <span class="code-alt"> for secondary)
+    graphic_image    — Gemini-generated chart/diagram PNG
+    illustration_image — Imagen illustration PNG
+    kicker           — overrides default "Step N" label
+    tags             — tag pill strings
+#}
+{% block slide_class %}tut-step-slide{% endblock %}
+
+{% block extra_css %}
+.tut-step-slide {
+  padding: 52px 72px 112px;
+  gap: 0;
+}
+
+/* Step badge + kicker — clean row, no icon above */
+.tut-step-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 24px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.tut-headline {
+  font-family: var(--font-display);
+  font-size: 76px;
+  font-weight: 900;
+  color: var(--c-text);
+  letter-spacing: -0.025em;
+  line-height: 1.0;
+  margin-bottom: 18px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.tut-body {
+  font-family: var(--font-body);
+  font-size: 32px;
+  font-weight: 500;
+  color: var(--c-muted);
+  line-height: 1.4;
+  max-width: 860px;
+  margin-bottom: 16px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+/* Inline code block — same style as slide_prompt_block but inside a step */
+.tut-code-block {
+  background: color-mix(in srgb, var(--c-primary) 85%, var(--c-bg) 15%);
+  border: 2px solid var(--slide-accent);
+  border-radius: 18px;
+  padding: 28px 36px;
+  font-family: var(--font-mono);
+  font-size: 26px;
+  line-height: 1.6;
+  color: var(--c-text);
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+}
+.tut-code-block mark {
+  background: none;
+  color: var(--slide-accent);
+  font-weight: 700;
+}
+.tut-code-block .code-alt {
+  color: color-mix(in srgb, var(--slide-accent) 70%, #ff6b8a);
+  font-weight: 600;
+}
+.tut-code-block .code-dim {
+  color: color-mix(in srgb, var(--c-muted) 80%, transparent);
+  font-style: italic;
+}
+
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; flex-direction: column; flex: 1; min-height: 0; margin-top: 8px;">
+
+  {# Step badge + kicker — the sole visual identity of the top zone #}
+  <div class="tut-step-row">
+    <div class="step-badge">{{ data.step_number or (data.slide_num - 1) }}</div>
+    <span class="kicker step">{{ data.kicker or ("Step " ~ (data.step_number or (data.slide_num - 1))) }}</span>
+  </div>
+
+  <h2 class="tut-headline">{{ data.headline }}</h2>
+
+  {% if data.body %}
+  <p class="tut-body">{{ data.body }}</p>
+  {% endif %}
+
+  {# Visual zone — priority: prompt_lines > graphic > illustration > bullets #}
+  {% if data.prompt_lines %}
+    <div class="tut-code-block">
+      {% for line in data.prompt_lines %}
+        <div>{{ line | safe }}</div>
+      {% endfor %}
+    </div>
+  {% elif data.graphic_image %}
+    <div class="slide-graphic-image" style="flex: 1; min-height: 0;">
+      <img src="{{ data.graphic_image }}" alt="{{ data.headline }}"
+           style="width:100%; height:100%; object-fit:contain;" />
+    </div>
+  {% elif data.illustration_image %}
+    <div class="slide-illustration">
+      <img src="{{ data.illustration_image }}" alt="{{ data.headline }}" />
+    </div>
+  {% elif data.bullets %}
+    <div class="card-stack">
+      {% for bullet in data.bullets %}
+      <div class="card-item">
+        <div class="card-item-title">{{ bullet.title }}</div>
+        {% if bullet.body %}<div class="card-item-body">{{ bullet.body }}</div>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+
+</div>
+{% endblock %}
