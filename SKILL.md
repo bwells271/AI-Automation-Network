@@ -33,7 +33,9 @@ If `YOUTUBE_API_KEY` is missing when you try to run the video fetcher, stop and 
 
 ### Step 1 — Capture the niche, angle, and ICP
 
-Ask the creator three short questions together in plain language — don't send them one at a time:
+**Check for `skills/viral-content-ideas/config.yaml` first.** If it exists, read the niche, angle, and ICP from it and skip all questions — proceed immediately to Step 2. Confirm to the user in one line what config you loaded, e.g.: *"Using saved config: AI automation / ICP: AI agency builders and operators."*
+
+If no config file exists, ask the creator three short questions together in plain language — don't send them one at a time:
 
 1. **What's your niche?** (e.g. "AI automation", "home cooking on a budget", "indie game dev")
 2. **What angle do you usually take?** Give examples tailored to their niche. For "AI automation" that might be: *"news & announcements, tool reviews, tutorials & how-tos, behind-the-scenes builds, opinion & commentary, or something else?"*

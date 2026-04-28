@@ -1,0 +1,13 @@
+niche: "AI automation"
+subcategories:
+  - Claude Code
+  - n8n
+  - AI Agency
+  - MCP
+  - vibecoding
+
+angle:
+  long_form: "Technical tutorials — how to build X using Claude Code, n8n, or other AI tools. Step-by-step builds the audience can follow along with."
+  short_form: "Mix of: knowledge/explainers (e.g. 'Here's how to sell AI receptionists to service businesses'), news reactions for AI builders (e.g. 'OpenAI just dropped X, here's what it means for you'), and quick tutorials (e.g. 'How to build an AI agent with the new model in 60 seconds')."
+
+icp: "People who want to start their own AI agency, make money with AI, or automate their own business. Not developers — operators and entrepreneurs learning to use AI tools to generate income or save time. They want practical, actionable content they can implement immediately."
