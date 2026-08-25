@@ -1,0 +1,18 @@
+# Generated output (lands in user's cwd, but ignore here too in case invoked from skill dir)
+workspace/
+output/
+
+# Rendered PNGs and build artifacts
+*.png
+*.excalidraw
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+uv.lock
+
+# macOS
+.DS_Store
